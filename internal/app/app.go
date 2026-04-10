@@ -80,6 +80,8 @@ func (d *Daemon) defaultReconcile(ctx context.Context, services []corev1.Service
 	}
 	if changed {
 		log.Printf("frpc config updated proxies=%d services=%d nodes=%d", len(snapshot.DesiredProxies), snapshot.Services, snapshot.Nodes)
+	} else {
+		log.Printf("frpc config unchanged; skipping reload proxies=%d services=%d nodes=%d", len(snapshot.DesiredProxies), snapshot.Services, snapshot.Nodes)
 	}
 	return nil
 }

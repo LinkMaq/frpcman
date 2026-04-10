@@ -108,6 +108,7 @@ Fields:
 - `frpc.configPath`: rendered `frpc` TOML destination.
 - `frpc.reloadMode`: `command` or `signal`.
 - `frpc.reloadCommand`: command executed after config updates.
+  - It only runs when the rendered config content actually changes.
   - When `reloadMode: command`, example: `systemctl reload frpc`
   - When `reloadMode: signal`, format must be `<signal> <pid>`, for example: `HUP 1234`
 

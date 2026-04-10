@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -38,14 +39,17 @@ func (r *Reloader) Sync(ctx context.Context, content []byte) (bool, error) {
 
 func (r *Reloader) reload(ctx context.Context) error {
 	if r.cfg.FRPC.ReloadMode == config.ReloadModeSignal {
+		log.Printf("reloading frpc with signal command=%q", r.cfg.FRPC.ReloadCommand)
 		return reloadWithSignal(r.cfg.FRPC.ReloadCommand)
 	}
+	log.Printf("reloading frpc with command=%q", r.cfg.FRPC.ReloadCommand)
 	cmd := exec.CommandContext(ctx, "/bin/sh", "-c", r.cfg.FRPC.ReloadCommand)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("reload frpc: %w", err)
 	}
+	log.Printf("frpc reload command completed successfully")
 	return nil
 }
 
