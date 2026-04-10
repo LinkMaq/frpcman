@@ -10,4 +10,4 @@ frps:
 frpc:
   configPath: /etc/frpcman/frpc.toml
   reloadMode: command
-  reloadCommand: systemctl reload frpc
+  reloadCommand: systemctl restart frpc
