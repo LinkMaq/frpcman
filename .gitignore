@@ -1,0 +1,6 @@
+.gocache/
+.gomodcache/
+dist/
+coverage.out
+.codex
+.vscode/

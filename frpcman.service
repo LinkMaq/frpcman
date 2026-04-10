@@ -1,0 +1,13 @@
+[Unit]
+Description=frpcman Kubernetes NodePort auto-mapper
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/frpcman -config /etc/frpcman/config.yaml
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
