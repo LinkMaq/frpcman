@@ -94,6 +94,13 @@ frps:
   serverPort: 7000
   auth:
     token: your-frp-token
+  transport:
+    tls:
+      # enable: true
+      # serverName: frps.example.com
+      # trustedCaFile: /etc/frpcman/ca.crt
+      # certFile: /etc/frpcman/client.crt
+      # keyFile: /etc/frpcman/client.key
 frpc:
   configPath: /etc/frpcman/frpc.toml
   reloadMode: command
@@ -107,6 +114,8 @@ Fields:
 - `annotationKey`: annotation key checked for `"true"`. Default is `frpcman.io/expose`.
 - `healthCheck.timeoutSeconds`: timeout for warning-only TCP reachability checks.
 - `frps.*`: FRP server endpoint and token auth.
+- `frps.transport.tls.*`: optional client transport hardening rendered into `frpc` config.
+  You can enable TLS explicitly, pin the expected server name, trust a custom CA, or provide client cert and key for mutual TLS.
 - `frpc.configPath`: rendered `frpc` TOML destination.
 - `frpc.reloadMode`: `command` or `signal`.
 - `frpc.reloadCommand`: command executed after config updates.
@@ -129,6 +138,29 @@ Example `frpc` systemd workflow:
 - `frpc` service reads `/etc/frpcman/frpc.toml`
 - `frpcman` updates `/etc/frpcman/frpc.toml`
 - `frpcman` runs `systemctl reload frpc`
+
+## Optional Client Security
+
+If you want stronger client-to-`frps` transport security, `frpcman` can optionally render TLS-related client settings into the generated `frpc.toml`.
+
+Example:
+
+```yaml
+frps:
+  serverAddr: frps.example.com
+  serverPort: 7000
+  auth:
+    token: your-frp-token
+  transport:
+    tls:
+      enable: true
+      serverName: frps.example.com
+      trustedCaFile: /etc/frpcman/ca.crt
+      certFile: /etc/frpcman/client.crt
+      keyFile: /etc/frpcman/client.key
+```
+
+This is fully optional. If you leave it unset, `frpcman` will not render any extra TLS fields and `frpc` keeps its own defaults.
 
 ## Mark A Service For Exposure
 

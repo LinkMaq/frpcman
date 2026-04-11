@@ -16,6 +16,21 @@ serverPort = {{ .ServerPort }}
 auth.method = "token"
 auth.token = "{{ .Token }}"
 {{- end }}
+{{- if .TLSEnable }}
+transport.tls.enable = true
+{{- end }}
+{{- if .TLSServerName }}
+transport.tls.serverName = "{{ .TLSServerName }}"
+{{- end }}
+{{- if .TLSTrustedCAFile }}
+transport.tls.trustedCaFile = "{{ .TLSTrustedCAFile }}"
+{{- end }}
+{{- if .TLSCertFile }}
+transport.tls.certFile = "{{ .TLSCertFile }}"
+{{- end }}
+{{- if .TLSKeyFile }}
+transport.tls.keyFile = "{{ .TLSKeyFile }}"
+{{- end }}
 
 {{- range .Proxies }}
 [[proxies]]
@@ -29,10 +44,15 @@ remotePort = {{ .RemotePort }}
 `))
 
 type frpcTemplateData struct {
-	ServerAddr string
-	ServerPort int
-	Token      string
-	Proxies    []domain.DesiredProxy
+	ServerAddr       string
+	ServerPort       int
+	Token            string
+	TLSEnable        bool
+	TLSServerName    string
+	TLSTrustedCAFile string
+	TLSCertFile      string
+	TLSKeyFile       string
+	Proxies          []domain.DesiredProxy
 }
 
 func RenderFRPC(cfg config.Config, proxies []domain.DesiredProxy) ([]byte, error) {
@@ -41,10 +61,15 @@ func RenderFRPC(cfg config.Config, proxies []domain.DesiredProxy) ([]byte, error
 
 	var buf bytes.Buffer
 	data := frpcTemplateData{
-		ServerAddr: cfg.FRPS.ServerAddr,
-		ServerPort: cfg.FRPS.ServerPort,
-		Token:      cfg.FRPS.Auth.Token,
-		Proxies:    cloned,
+		ServerAddr:       cfg.FRPS.ServerAddr,
+		ServerPort:       cfg.FRPS.ServerPort,
+		Token:            cfg.FRPS.Auth.Token,
+		TLSEnable:        cfg.FRPS.Transport.TLS.Enable != nil && *cfg.FRPS.Transport.TLS.Enable,
+		TLSServerName:    cfg.FRPS.Transport.TLS.ServerName,
+		TLSTrustedCAFile: cfg.FRPS.Transport.TLS.TrustedCAFile,
+		TLSCertFile:      cfg.FRPS.Transport.TLS.CertFile,
+		TLSKeyFile:       cfg.FRPS.Transport.TLS.KeyFile,
+		Proxies:          cloned,
 	}
 	if err := frpcTemplate.Execute(&buf, data); err != nil {
 		return nil, fmt.Errorf("render frpc config: %w", err)

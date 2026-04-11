@@ -1,14 +1,59 @@
+# Kubernetes kubeconfig path.
+# If omitted, frpcman will try ~/.kube/config first, then in-cluster config.
 kubeconfig: /root/.kube/config
+
+# true: only expose NodePort Services with annotationKey="true"
+# false: expose all NodePort Services globally and ignore annotationKey
 annotationFilterEnabled: true
+
+# Annotation key checked when annotationFilterEnabled is true.
 annotationKey: frpcman.io/expose
+
 healthCheck:
+  # TCP reachability check timeout in seconds.
+  # Failures only produce warnings and do not block config generation.
   timeoutSeconds: 2
+
 frps:
+  # FRP server address.
   serverAddr: 127.0.0.1
+
+  # FRP server port.
   serverPort: 7000
+
   auth:
+    # Token used by frpc to authenticate to frps.
     token: your-frp-token
+
+  transport:
+    tls:
+      # Optional client-side transport security.
+      # Leave these fields commented out to keep frpc defaults.
+      #
+      # Enable TLS for the client-to-frps connection.
+      # enable: true
+      #
+      # Expected TLS server name for certificate verification.
+      # serverName: frps.example.com
+      #
+      # Custom CA certificate file used to verify the frps certificate.
+      # trustedCaFile: /etc/frpcman/ca.crt
+      #
+      # Optional client certificate for mutual TLS.
+      # certFile: /etc/frpcman/client.crt
+      #
+      # Private key matching certFile.
+      # keyFile: /etc/frpcman/client.key
+
 frpc:
+  # Destination path for the generated frpc TOML config.
   configPath: /etc/frpcman/frpc.toml
+
+  # How frpcman reloads frpc after config changes: command or signal.
   reloadMode: command
+
+  # Restart 
+  command.
+  # command mode example: systemctl restart frpc
+  # signal mode example: HUP 1234
   reloadCommand: systemctl restart frpc

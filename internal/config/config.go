@@ -29,13 +29,26 @@ type HealthCheck struct {
 }
 
 type FRPSConfig struct {
-	ServerAddr string     `yaml:"serverAddr"`
-	ServerPort int        `yaml:"serverPort"`
-	Auth       AuthConfig `yaml:"auth"`
+	ServerAddr string          `yaml:"serverAddr"`
+	ServerPort int             `yaml:"serverPort"`
+	Auth       AuthConfig      `yaml:"auth"`
+	Transport  TransportConfig `yaml:"transport"`
 }
 
 type AuthConfig struct {
 	Token string `yaml:"token"`
+}
+
+type TransportConfig struct {
+	TLS TLSConfig `yaml:"tls"`
+}
+
+type TLSConfig struct {
+	Enable        *bool  `yaml:"enable"`
+	ServerName    string `yaml:"serverName"`
+	TrustedCAFile string `yaml:"trustedCaFile"`
+	CertFile      string `yaml:"certFile"`
+	KeyFile       string `yaml:"keyFile"`
 }
 
 type FRPCConfig struct {
