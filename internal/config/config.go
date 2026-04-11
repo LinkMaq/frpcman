@@ -16,11 +16,12 @@ const (
 )
 
 type Config struct {
-	Kubeconfig    string      `yaml:"kubeconfig"`
-	AnnotationKey string      `yaml:"annotationKey"`
-	HealthCheck   HealthCheck `yaml:"healthCheck"`
-	FRPS          FRPSConfig  `yaml:"frps"`
-	FRPC          FRPCConfig  `yaml:"frpc"`
+	Kubeconfig              string      `yaml:"kubeconfig"`
+	AnnotationFilterEnabled *bool       `yaml:"annotationFilterEnabled"`
+	AnnotationKey           string      `yaml:"annotationKey"`
+	HealthCheck             HealthCheck `yaml:"healthCheck"`
+	FRPS                    FRPSConfig  `yaml:"frps"`
+	FRPC                    FRPCConfig  `yaml:"frpc"`
 }
 
 type HealthCheck struct {
@@ -62,6 +63,10 @@ func Load(path string) (Config, error) {
 }
 
 func (c *Config) applyDefaults() error {
+	if c.AnnotationFilterEnabled == nil {
+		enabled := true
+		c.AnnotationFilterEnabled = &enabled
+	}
 	if c.AnnotationKey == "" {
 		c.AnnotationKey = DefaultAnnotationKey
 	}
@@ -73,6 +78,10 @@ func (c *Config) applyDefaults() error {
 	}
 
 	return c.Validate()
+}
+
+func (c Config) IsAnnotationFilterEnabled() bool {
+	return c.AnnotationFilterEnabled == nil || *c.AnnotationFilterEnabled
 }
 
 func (c Config) Validate() error {

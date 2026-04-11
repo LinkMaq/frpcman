@@ -52,7 +52,7 @@ func (d *Daemon) Run(ctx context.Context) error {
 }
 
 func (d *Daemon) defaultReconcile(ctx context.Context, services []corev1.Service, nodes []corev1.Node) error {
-	snapshot := discovery.ResolveDesiredProxies(services, nodes, d.cfg.AnnotationKey)
+	snapshot := discovery.ResolveDesiredProxies(services, nodes, d.cfg.IsAnnotationFilterEnabled(), d.cfg.AnnotationKey)
 	content, err := render.RenderFRPC(d.cfg, snapshot.DesiredProxies)
 	if err != nil {
 		return err

@@ -11,7 +11,7 @@ import (
 	"frpcman/internal/domain"
 )
 
-func ResolveDesiredProxies(services []corev1.Service, nodes []corev1.Node, annotationKey string) domain.ClusterSnapshot {
+func ResolveDesiredProxies(services []corev1.Service, nodes []corev1.Node, annotationFilterEnabled bool, annotationKey string) domain.ClusterSnapshot {
 	proxies := make([]domain.DesiredProxy, 0)
 	nodeInfos := make([]nodeInfo, 0, len(nodes))
 	for _, node := range nodes {
@@ -25,7 +25,7 @@ func ResolveDesiredProxies(services []corev1.Service, nodes []corev1.Node, annot
 	})
 
 	for _, svc := range services {
-		if !isExposedNodePortService(svc, annotationKey) {
+		if !isExposedNodePortService(svc, annotationFilterEnabled, annotationKey) {
 			continue
 		}
 		for _, port := range svc.Spec.Ports {
@@ -68,9 +68,12 @@ type nodeInfo struct {
 	internalIP string
 }
 
-func isExposedNodePortService(svc corev1.Service, annotationKey string) bool {
+func isExposedNodePortService(svc corev1.Service, annotationFilterEnabled bool, annotationKey string) bool {
 	if svc.Spec.Type != corev1.ServiceTypeNodePort {
 		return false
+	}
+	if !annotationFilterEnabled {
+		return true
 	}
 	return strings.EqualFold(strings.TrimSpace(svc.Annotations[annotationKey]), "true")
 }

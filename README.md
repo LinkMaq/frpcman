@@ -85,6 +85,7 @@ Start from [`config.example.yaml`](/root/frpcman/config.example.yaml):
 
 ```yaml
 kubeconfig: /root/.kube/config
+annotationFilterEnabled: true
 annotationKey: frpcman.io/expose
 healthCheck:
   timeoutSeconds: 2
@@ -102,6 +103,7 @@ frpc:
 Fields:
 
 - `kubeconfig`: kubeconfig path. If omitted, `~/.kube/config` is tried before in-cluster config.
+- `annotationFilterEnabled`: when `true`, only `NodePort` services with `annotationKey: "true"` are published; when `false`, all `NodePort` services are published. Default is `true`.
 - `annotationKey`: annotation key checked for `"true"`. Default is `frpcman.io/expose`.
 - `healthCheck.timeoutSeconds`: timeout for warning-only TCP reachability checks.
 - `frps.*`: FRP server endpoint and token auth.
@@ -130,7 +132,8 @@ Example `frpc` systemd workflow:
 
 ## Mark A Service For Exposure
 
-Only `NodePort` services with the annotation value `"true"` are published.
+When `annotationFilterEnabled: true`, only `NodePort` services with the annotation value `"true"` are published.
+When `annotationFilterEnabled: false`, all `NodePort` services are published and `annotationKey` is ignored.
 
 Example:
 

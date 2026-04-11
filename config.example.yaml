@@ -1,4 +1,5 @@
 kubeconfig: /root/.kube/config
+annotationFilterEnabled: true
 annotationKey: frpcman.io/expose
 healthCheck:
   timeoutSeconds: 2

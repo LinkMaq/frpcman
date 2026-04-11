@@ -34,7 +34,7 @@ func TestResolveDesiredProxies(t *testing.T) {
 		node("node-b", "10.0.0.2"),
 	}
 
-	got := ResolveDesiredProxies(services, nodes, "frpcman.io/expose")
+	got := ResolveDesiredProxies(services, nodes, true, "frpcman.io/expose")
 
 	if got.Services != 2 || got.Nodes != 2 {
 		t.Fatalf("unexpected snapshot counters: %+v", got)
@@ -68,9 +68,34 @@ func TestResolveDesiredProxiesIgnoresNonNodePortAndMissingNodeIP(t *testing.T) {
 		},
 	}
 	nodes := []corev1.Node{{}}
-	got := ResolveDesiredProxies(services, nodes, "frpcman.io/expose")
+	got := ResolveDesiredProxies(services, nodes, true, "frpcman.io/expose")
 	if len(got.DesiredProxies) != 0 {
 		t.Fatalf("expected 0 proxies, got %d", len(got.DesiredProxies))
+	}
+}
+
+func TestResolveDesiredProxiesIncludesAllNodePortsWhenAnnotationFilterDisabled(t *testing.T) {
+	services := []corev1.Service{
+		{
+			ObjectMeta: objectMeta("demo", "default", nil),
+			Spec: corev1.ServiceSpec{
+				Type:  corev1.ServiceTypeNodePort,
+				Ports: []corev1.ServicePort{{NodePort: 30080}},
+			},
+		},
+		{
+			ObjectMeta: objectMeta("ignored", "default", map[string]string{"frpcman.io/expose": "false"}),
+			Spec: corev1.ServiceSpec{
+				Type:  corev1.ServiceTypeNodePort,
+				Ports: []corev1.ServicePort{{NodePort: 30081}},
+			},
+		},
+	}
+	nodes := []corev1.Node{node("node-a", "10.0.0.1")}
+
+	got := ResolveDesiredProxies(services, nodes, false, "frpcman.io/expose")
+	if len(got.DesiredProxies) != 2 {
+		t.Fatalf("expected 2 proxies, got %d", len(got.DesiredProxies))
 	}
 }
 
